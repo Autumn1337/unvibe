@@ -2,7 +2,7 @@
 
 **给 vibe coding 失控的项目“醒酒”——一次高密度的全局减法重构与实证审计 Skill。**
 
-> 改编并凝缩自 [@gabriel1](https://x.com/gabriel1/status/2130749150522114306) 的 *the master prompt (fix any vibecoded project)*，针对 Coding Agent 做了高信噪比压缩与工程落地适配。
+> 改编并凝缩自 [@gabriel1](https://x.com/gabriel1/status/2130749150522114306) 的 *the master prompt (fix any vibecoded project)*，针对 Coding Agent 做了高信噪比压缩与渐进式披露（Progressive Disclosure）封装。
 
 ---
 
@@ -10,7 +10,7 @@
 
 用 AI 做项目时最常见的退化路径：
 
-```
+```text
 加一个功能 → 出了 bug → 叠一个补丁 → 再加一层抽象 → 从不拉远视角 → 没人再看得懂核心结构
 ```
 
@@ -18,15 +18,17 @@
 
 ---
 
-## 核心原则
+## 核心设计
+
+主文件 [`skills/unvibe/SKILL.md`](skills/unvibe/SKILL.md) 保持高信噪比精简（~1,700 字），UI / 演示文稿走查细则拆入 [`references/ui-polish.md`](skills/unvibe/references/ui-polish.md) 按需加载——做纯后端/算法重构时零 UI 噪音，改前端/PPT 时细节全保留。
 
 | 阶段 | 它会逼着 Agent 做什么 |
 |---|---|
 | **1. 校准真实意图** | 读原始对话 / 文档 / `git log`（而非摘要），强近因偏好，滤掉 90% 噪音抓出 10% 北极星 |
-| **2. 拉远视角破局** | 第一性原理 + 5–10 个高差异方案穷举，找能让大部分工作直接消失的极简解法 |
-| **3. 无情做减法** | **举证责任在“保留”不在“删除”**：砍掉未证明必需的缓存/重试/双轨实现/假通用框架，目标降 2–4x 复杂度 |
-| **4. 体验与去 AI 味** | 默认保持现有外观不变（除修 bug）；仅当你明确要求改 UI/文档时，按 2 秒看懂标准重塑 |
-| **5. 实证而非假设** | 测谎仪级基础校验、看完整输出/轨迹、随机抽检与冷启动复测，严格标注【已证实 / 猜测】 |
+| **2. 拉远视角破局** | 第一性原理 + 5–10 个高差异方案穷举，用破框反问寻找能让大部分工作直接消失的极简解法 |
+| **3. 质疑前提并做减法** | 追问过拟合/真伪需求/零上下文可复现性；**举证责任在保留方**，拿不准就开分支删掉实测对比，目标降 2–4x 复杂度 |
+| **4. 体验与去 AI 味** | 默认保持现有外观不变（除修 bug）；仅当明确要求改 UI/文档时按需加载 `references/ui-polish.md` |
+| **5. 实证而非假设** | 测谎仪级校验、看完整输出/轨迹、随机抽检与盲测，严格标注【已证实 / 猜测】，禁用无证据的“总是/从不” |
 | **6. 7 项首次交付** | 先交 7 项结构化诊断报告 + 打包编号问题，其余不阻塞项直接推进 |
 
 ---
@@ -45,9 +47,11 @@ npx skills add Autumn1337/unvibe
 
 ```bash
 # 1. 下载到通用 skills 目录（Antigravity / omp 直接生效）
-mkdir -p ~/.agents/skills/unvibe
+mkdir -p ~/.agents/skills/unvibe/references
 curl -fsSL https://raw.githubusercontent.com/Autumn1337/unvibe/main/skills/unvibe/SKILL.md \
   -o ~/.agents/skills/unvibe/SKILL.md
+curl -fsSL https://raw.githubusercontent.com/Autumn1337/unvibe/main/skills/unvibe/references/ui-polish.md \
+  -o ~/.agents/skills/unvibe/references/ui-polish.md
 
 # 2. Claude Code 用户顺手建一条软链接
 mkdir -p ~/.claude/skills
@@ -56,7 +60,7 @@ ln -sfn ../../.agents/skills/unvibe ~/.claude/skills/unvibe
 
 ### 方式三：网页端 AI 直接使用
 
-如果你在用网页版 ChatGPT / Claude / Gemini，直接打开 [`skills/unvibe/SKILL.md`](skills/unvibe/SKILL.md)，复制 YAML 分隔线 `---` 下方的正文发送即可。
+如果你在用网页版 ChatGPT / Claude / Gemini，直接打开 [`skills/unvibe/SKILL.md`](skills/unvibe/SKILL.md)，复制 YAML 分隔线 `---` 下方的正文发送即可；如需同时改 UI，附带 [`references/ui-polish.md`](skills/unvibe/references/ui-polish.md)。
 
 ---
 
@@ -68,7 +72,7 @@ ln -sfn ../../.agents/skills/unvibe ~/.claude/skills/unvibe
 /unvibe
 ```
 
-或者直接带约束说明：
+或者带明确范围说明：
 
 ```text
 用 unvibe 对这个项目做一次全局重构审计，先把诊断报告给我看。
@@ -78,11 +82,11 @@ ln -sfn ../../.agents/skills/unvibe ~/.claude/skills/unvibe
 用 unvibe 帮我做 v2 简化，顺便把前端页面也按极简标准重设计一下。
 ```
 
-> **提示**：Skill 默认不会改动现有 UI/输出外观（仅修 bug）；如果希望同时重塑界面或文档排版，在指令里明说即可。
+> **提示**：默认不会改动现有 UI/输出外观（仅修 bug）；如果希望同时重塑界面或文档排版，在指令里明说即可自动加载 `ui-polish.md`。
 
 ---
 
-## 首次输出示例（你将先拿到这 7 项）
+## 首次输出结构（你将先拿到这 7 项）
 
 1. **真实意图**：用几句大白话还原你的核心目标
 2. **Top 5 宏观质疑**：按重要性排序，挑战现有设计前提
@@ -102,7 +106,9 @@ unvibe/
 ├── LICENSE
 └── skills/
     └── unvibe/
-        └── SKILL.md
+        ├── SKILL.md
+        └── references/
+            └── ui-polish.md
 ```
 
 ## Credit & License
