@@ -2,7 +2,7 @@
 
 **给 vibe coding 失控的项目“醒酒”——一次高密度的全局减法重构与实证审计 Skill。**
 
-> 改编并凝缩自 [@gabriel1](https://x.com/gabriel1/status/2130749150522114306) 的 *the master prompt (fix any vibecoded project)*，针对 Coding Agent 做了高信噪比压缩与渐进式披露（Progressive Disclosure）封装。
+> 改编并凝缩自 [@gabriel1](https://x.com/gabriel1/status/2130749150522114306) 的 *the master prompt (fix any vibecoded project)*，结合自己的真实使用体验做了精简与优化，封装成开箱即用的 Agent Skill。
 
 ---
 
@@ -20,7 +20,7 @@
 
 ## 核心设计
 
-主文件 [`skills/unvibe/SKILL.md`](skills/unvibe/SKILL.md) 保持高信噪比精简（~1,700 字），UI / 演示文稿走查细则拆入 [`references/ui-polish.md`](skills/unvibe/references/ui-polish.md) 按需加载——做纯后端/算法重构时零 UI 噪音，改前端/PPT 时细节全保留。
+主文件 [`skills/unvibe/SKILL.md`](skills/unvibe/SKILL.md) 保持精炼（约 1,700 字），把 UI / 演示文稿走查细则单独拆到 [`references/ui-polish.md`](skills/unvibe/references/ui-polish.md) 按需加载——做后端或算法重构时不被界面规则干扰，改前端或 PPT 时细节也都在。
 
 | 阶段 | 它会逼着 Agent 做什么 |
 |---|---|
